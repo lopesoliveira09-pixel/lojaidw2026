@@ -1,88 +1,84 @@
 const URL_API = "https://fakestoreapi.com/products";
 
 async function buscarProduto() {
-  const id = new URLSearchParams(window.location.search).get("id");
+  const containerDetalhe =
+    document.getElementById("detalhe-produto");
 
-  if (!id) {
+  const parametros =
+    new URLSearchParams(window.location.search);
+
+  const id = parametros.get("id");
+
+  try {
+  const resposta = await fetch(`${URL_API}/${id}`);
+
+  if (!resposta.ok) {
+    throw new Error(`Erro HTTP: ${resposta.status}`);
+  }
+
+  const produto = await resposta.json();
+
+  if (!produto || !produto.id) {
     exibirMensagem("Produto não encontrado.");
     return;
   }
 
-  try {
-    const resposta = await fetch(`${URL_API}/${id}`);
+  exibirDetalhesProduto(produto);
+} catch (error) {
+  exibirMensagem(
+    "Erro ao carregar os detalhes do produto. Tente novamente mais tarde."
+  );
 
-    if (!resposta.ok) {
-      throw new Error(`Erro HTTP: ${resposta.status}`);
-    }
-
-    const produto = await resposta.json();
-
-    if (!produto || !produto.id) {
-      exibirMensagem("Produto não encontrado.");
-      return;
-    }
-
-    exibirDetalhesProduto(produto);
-
-  } catch (error) {
-    console.error(error);
-    exibirMensagem(
-      "Erro ao carregar os detalhes do produto. Tente novamente mais tarde."
-    );
-  }
+  console.error("Erro ao buscar produto:", error);
 }
 
 function exibirDetalhesProduto(produto) {
-  const containerDetalhe = document.getElementById("detalhe-produto");
+  const containerDetalhe =
+    document.getElementById("detalhe-produto");
 
   containerDetalhe.replaceChildren();
 
   const imagem = document.createElement("img");
-  imagem.className = "detalhe-imagem";
+  imagem.classList.add("detalhe-imagem");
   imagem.src = produto.image;
   imagem.alt = produto.title;
 
   const informacoes = document.createElement("div");
-  informacoes.className = "detalhe-informacoes";
+  informacoes.classList.add("detalhe-informacoes");
 
   const categoria = document.createElement("p");
-  categoria.className = "detalhe-categoria";
+  categoria.classList.add("detalhe-categoria");
   categoria.textContent = produto.category;
 
   const titulo = document.createElement("h2");
-  titulo.className = "detalhe-titulo";
+  titulo.classList.add("detalhe-titulo");
   titulo.textContent = produto.title;
 
   const preco = document.createElement("p");
-  preco.className = "detalhe-preco";
+  preco.classList.add("detalhe-preco");
   preco.textContent = produto.price.toLocaleString("pt-BR", {
     style: "currency",
     currency: "USD",
   });
 
   const descricaoTitulo = document.createElement("h3");
-  descricaoTitulo.className = "detalhe-subtitulo";
+  descricaoTitulo.classList.add("detalhe-subtitulo");
   descricaoTitulo.textContent = "Descrição";
 
   const descricao = document.createElement("p");
-  descricao.className = "detalhe-descricao";
+  descricao.classList.add("detalhe-descricao");
   descricao.textContent = produto.description;
 
   const avaliacao = document.createElement("p");
-  avaliacao.className = "detalhe-avaliacao";
-
-  if (produto.rating) {
-    avaliacao.textContent =
-      `★ ${produto.rating.rate} de 5 (${produto.rating.count} avaliações)`;
-  } else {
-    avaliacao.textContent = "Sem avaliações.";
-  }
+  avaliacao.classList.add("detalhe-avaliacao");
+  avaliacao.textContent =
+    `★ ${produto.rating.rate} de 5 (${produto.rating.count} avaliações)`;
 
   const botao = document.createElement("button");
-  botao.className = "botao-carrinho";
+  botao.classList.add("botao-carrinho");
   botao.textContent = "Adicionar ao carrinho";
 
-  botao.addEventListener("click", () => {
+  botao.addEventListener("click", function () {
     adicionarAoCarrinho(produto);
   });
 
@@ -97,20 +93,8 @@ function exibirDetalhesProduto(produto) {
   );
 
   containerDetalhe.append(imagem, informacoes);
-
   document.title = `${produto.title} - Minha Loja`;
 }
-
-function exibirMensagem(mensagem) {
-  const containerDetalhe = document.getElementById("detalhe-produto");
-  containerDetalhe.innerHTML = `<p>${mensagem}</p>`;
-}
-
-function adicionarAoCarrinho(produto) {
-  alert(`${produto.title} foi adicionado ao carrinho!`);
-}
-
-buscarProduto();
 
 function exibirMensagem(mensagem) {
   const containerDetalhe =
@@ -130,6 +114,8 @@ function adicionarAoCarrinho(produto) {
   contador.textContent = quantidadeCarrinho;
 
   console.log("Produto adicionado:", produto.title);
+}
+
 }
 
 buscarProduto();
